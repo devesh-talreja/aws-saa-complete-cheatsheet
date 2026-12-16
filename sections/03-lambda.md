@@ -1,6 +1,6 @@
 # **AWS Lambda**
 
-Lambda runs code without provisioning servers. The exam tests you on limits, triggers, integrations, and when NOT to use Lambda.
+Lambda runs code without provisioning servers. The table covers standard Lambda event functions and their integrations. ([AWS](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html))
 
 ## **Lambda Key Facts for the Exam**
 
@@ -8,13 +8,13 @@ Lambda runs code without provisioning servers. The exam tests you on limits, tri
 | ----- | ----- |
 | Max execution timeout | 15 minutes (900 seconds) |
 | Max memory | 128 MB to 10,240 MB (10 GB); CPU scales proportionally with memory |
-| Max deployment package | 50 MB (zip), 250 MB (unzipped), 10 GB (container image) |
-| Max /tmp storage | 10 GB (was 512 MB until 2023 increase) |
-| Concurrent executions (default) | 1,000 per region (soft limit; can be increased) |
+| Max deployment package | 50 MB compressed for direct API/SDK upload (use S3 for larger ZIPs), 250 MB uncompressed including layers, or 10 GB uncompressed for a container image. ([AWS](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)) |
+| Configurable `/tmp` storage | 512 MB to 10,240 MB. ([AWS](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)) |
+| Concurrent executions | Documented default of 1,000 per Region, adjustable. New accounts may start with lower quotas. ([AWS](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)) |
 | Reserved concurrency | Guarantees N executions for one function; reduces pool for others |
-| Provisioned concurrency | Pre-warms instances to eliminate cold starts — costs extra |
+| Provisioned concurrency | Pre-initializes a configured number of environments for a function version or alias. Traffic above that allocation can use on-demand environments and incur cold starts. ([AWS](https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html)) |
 | Event sources (triggers) | S3, DynamoDB Streams, Kinesis, SQS, SNS, EventBridge, API Gateway, ALB, Cognito, etc. |
-| Pricing | Per request ($0.20/million) \+ per GB-second of compute |
+| Pricing | Standard on-demand charges are based on requests and GB-seconds, with applicable pricing by Region, architecture and tier. ([AWS](https://aws.amazon.com/lambda/pricing/)) |
 
 ## **Lambda vs EC2 — When to Choose Each**
 
@@ -28,9 +28,9 @@ Lambda runs code without provisioning servers. The exam tests you on limits, tri
 
 ## **Lambda Destinations & Error Handling**
 
-**Asynchronous Lambda:** Lambda retries twice on failure automatically. You can configure an on-success and on-failure destination (SQS, SNS, EventBridge, another Lambda). This is the modern replacement for Dead Letter Queues (DLQs), though DLQs still work.
+**Asynchronous Lambda:** For function errors, Lambda retries twice by default. Throttling and system errors are retried with backoff subject to the event age limit. Destinations can capture invocation records for success or failure. An asynchronous DLQ keeps the original failed event. ([AWS 1](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html), [AWS 2](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html))
 
-| 💡 TIP: For SQS triggers: Lambda polls SQS and processes up to 10 messages per batch. On failure, messages return to the queue (up to maxReceiveCount), then go to DLQ. Use partial batch response to report only failed messages. |
+| 💡 TIP: For SQS event-source mappings, the default batch size is 10. Standard queues allow up to 10,000 configured messages per batch, subject to the payload limit. FIFO is limited to 10 in default polling mode and supports up to 10,000 in provisioned polling mode. Messages reappear after the visibility timeout on failure unless deleted. Configure a redrive policy and use partial batch responses to retry only failed messages. ([AWS 1](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html), [AWS 2](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-10K-batch-size-SQSFIFO/)) |
 | :---- |
 
 ---

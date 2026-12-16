@@ -1,27 +1,23 @@
 # **RDS — Relational Database Service**
 
-## **RDS Multi-AZ vs Read Replicas — The Classic Confusion**
+## **RDS Multi-AZ deployments vs read replicas**
 
-| Feature | Multi-AZ | Read Replica |
-| ----- | ----- | ----- |
-| Purpose | HIGH AVAILABILITY (failover) | PERFORMANCE (read scaling) |
-| Replication | Synchronous — standby always in sync | Asynchronous — slight lag possible |
-| Readable? | NO — standby is passive; only used during failover | YES — serve read traffic |
-| Failover time | \~1-2 minutes (automatic DNS flip) | Must manually promote to primary (not automatic) |
-| Cross-region? | Only within same region | Can be cross-region (for disaster recovery) |
-| Cross-AZ cost? | Free data transfer for Multi-AZ replication | Cross-region replica has data transfer cost |
-| Exam keyword | "availability", "failover", "disaster recovery" | "performance", "read traffic", "reporting", "analytics" |
+| Feature | Multi-AZ DB instance | Multi-AZ DB cluster | Read replica |
+| ----- | ----- | ----- | ----- |
+| Primary use | Regional HA | Regional HA and read scaling | Read scaling or supported cross-Region DR |
+| Layout | One primary and one synchronous standby in a different AZ | One writer and two readable standby instances across three AZs, with semisynchronous replication | Engine-dependent asynchronous replication to a separate instance. ([AWS 1](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html), [AWS 2](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html), [AWS 3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html)) |
+| Read traffic | Serve from primary | Serve reads from reader instances/endpoints | Direct read traffic to a replica endpoint. ([AWS 1](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html), [AWS 2](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html), [AWS 3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html)) |
+| Failover | Automatic; typically 60–120 seconds | Automatic; typically under 35 seconds | Promote a read replica to make it writable. ([AWS 1](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html), [AWS 2](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts-failover.html), [AWS 3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html)) |
 
-| ⚠️ EXAM TRAP: CRITICAL: Multi-AZ does NOT improve read performance — the standby is not readable. If a question says 'improve read performance AND high availability,' the answer uses BOTH Multi-AZ AND Read Replicas. |
-| :---- |
+A Multi-AZ **DB instance** standby cannot serve reads. A Multi-AZ **DB cluster** has readable standby instances. Aurora clusters have their own shared-storage architecture. ([AWS 1](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html), [AWS 2](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html), [AWS 3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html), [AWS 4](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts-failover.html), [AWS 5](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html))
 
 ## **RDS Backup & Restore**
 
 | Feature | Details |
 | ----- | ----- |
-| Automated Backups | Daily snapshot \+ transaction logs → point-in-time restore (PITR) up to 35 days. Stored in S3. |
-| Manual Snapshots | User-initiated; retained indefinitely (until you delete). Shared across regions/accounts. |
-| Restore behavior | Always creates a NEW DB instance — you cannot restore in-place. Update app connection string. |
+| Automated backups | RDS maintains storage backups and transaction logs for point-in-time recovery within the configured retention period, up to 35 days. ([AWS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html)) |
+| Manual snapshots | Retained until deleted. Copy to another Region and share eligible snapshots with another account. Encrypted and automated snapshots have additional restrictions. ([AWS 1](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CopySnapshot.html), [AWS 2](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html)) |
+| Snapshot restore | Restores to a new DB instance with its own endpoint. Update clients or DNS as needed. ([AWS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html)) |
 | RDS Backup window | Configure during low-traffic period. I/O may be briefly suspended for single-AZ. |
 | Deletion protection | Enable to prevent accidental deletion. Must disable before terminating. |
 

@@ -4,18 +4,18 @@ Knowing WHICH load balancer to pick is a key SAA skill. The exam describes a req
 
 | Feature | ALB (Application) | NLB (Network) | GWLB (Gateway) |
 | ----- | ----- | ----- | ----- |
-| OSI Layer | Layer 7 (HTTP/HTTPS/WebSocket/gRPC) | Layer 4 (TCP/UDP/TLS) | Layer 3+4 (IP packets) |
-| Protocol | HTTP, HTTPS, WebSocket, gRPC | TCP, UDP, TLS | GENEVE (6081) for packet encapsulation |
+| OSI layer | Layer 7 | Layer 4 | Layer 3 (IP). ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/gateway-load-balancers.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html)) |
+| Protocol | HTTP/HTTPS listeners, with WebSocket and supported gRPC traffic | TCP, TLS, UDP, TCP_UDP, QUIC and TCP_QUIC listeners | GENEVE over UDP port 6081 between GWLB and appliances. ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/gateway-load-balancers.html)) |
 | Performance | High throughput; some latency | Extreme performance; millions of req/sec; ultra-low latency | Transparent to traffic; used for appliances |
 | Health checks | HTTP/HTTPS-based | TCP, HTTP, HTTPS | TCP, HTTP, HTTPS |
-| Target types | EC2, IP, Lambda, containers | EC2, IP, ALB (as target) | EC2 instances running security appliances |
-| Sticky sessions | Yes (application-based or duration-based cookies) | Yes (source IP) | No |
+| Target types | Instance, IP and Lambda target types; ECS can register supported targets | Instance, IP and ALB target types | Instance and IP target types for virtual appliances. ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html), [AWS 3](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/target-groups.html)) |
+| Sticky sessions | Cookie-based | Source-IP stickiness where supported; unavailable on TLS listeners | Flow affinity, rather than application session cookies. ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html), [AWS 3](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/gateway-load-balancers.html)) |
 | WebSocket | Native support | Yes (Layer 4 pass-through) | N/A |
-| Fixed IP | No (use NLB for fixed IP) | Yes (Elastic IP per AZ) | No |
+| Fixed IP | DNS endpoint; use an NLB target pattern when static IPs are required | One static address per enabled AZ; an internet-facing NLB can use an Elastic IP per enabled AZ | Appliance insertion is through a GWLB endpoint. ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/gateway-load-balancers.html)) |
 | Use case | Web apps, microservices, content routing | TCP apps, gaming, IoT, NLB → ALB pattern | Deploy 3rd-party virtual appliances (Palo Alto, Fortinet) |
 | Exam keyword | "HTTP routing", "host/path-based routing", "microservices", "Lambda" | "static IP", "TCP", "extreme performance", "UDP", "gaming" | "intrusion detection", "firewall appliance", "security inspection" |
 
-| ⚠️ EXAM TRAP: NLB provides static IP addresses (one per AZ) — use this when clients need to whitelist fixed IPs. ALB has no fixed IPs. A common pattern: NLB in front of ALB to get fixed IPs while retaining Layer 7 routing. |
+| ⚠️ EXAM TRAP: An NLB exposes static addresses per enabled AZ and can use an ALB as a target to preserve downstream Layer 7 routing. Configure the supported listener and target protocol. ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html)) |
 | :---- |
 
 ## **ALB Advanced Routing Features**
@@ -27,13 +27,13 @@ Knowing WHICH load balancer to pick is a key SAA skill. The exam describes a req
 | HTTP header routing | Route based on any HTTP header value | User-Agent: iPhone → mobile backend |
 | HTTP method routing | Route based on GET/POST/PUT etc. | POST /orders → Order service TG |
 | Query string routing | Route based on query string parameters | ?platform=mobile → Mobile TG |
-| Fixed response | Return HTTP 200/301/302 directly from ALB | Maintenance page, redirects |
-| Redirect action | ALB redirects HTTP → HTTPS | Enforce HTTPS without backend code |
+| Fixed response | ALB can return a 2xx, 4xx or 5xx response directly | Example: a 503 maintenance response. ([AWS](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html)) |
+| Redirect action | ALB can return a 301 or 302 redirect | Example: HTTP to HTTPS. ([AWS](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html)) |
 | Lambda target | ALB invokes Lambda directly as target | Serverless web apps behind ALB |
 
 ## **Connection Draining / Deregistration Delay**
 
-**What it is:** When an instance is deregistered or marked unhealthy, existing connections are kept alive for up to 3600 seconds (default 300 seconds) to complete in-flight requests before the instance is removed.
+**What it is:** ALB stops sending new requests to a deregistering target and lets in-flight requests drain during the configured deregistration delay (0–3,600 seconds, default 300). Health-check failure is a separate condition. If every registered target is unhealthy, ALB can fail open and route to all of them. ([AWS 1](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html), [AWS 2](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html))
 
 **Exam tip:** If the question says 'long-running uploads are being interrupted during deployments' → increase deregistration delay. If it says 'deployments are slow because instances stay in draining state too long' → decrease the delay.
 
