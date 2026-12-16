@@ -2,15 +2,15 @@
 
 | Service | Migrates | Key Facts |
 | ----- | ----- | ----- |
-| AWS DMS (Database Migration Service) | Databases (homogeneous or heterogeneous) | Minimal downtime; continuous replication (CDC); Schema Conversion Tool (SCT) for heterogeneous migrations (e.g., Oracle → PostgreSQL) |
-| AWS SMS (Server Migration Service) | On-prem virtual machines | Lift-and-shift VMs; incremental replication; Agentless; now superseded by Application Migration Service |
-| AWS Application Migration Service (MGN) | Physical, virtual, cloud servers | Continuous block-level replication; cutover with minimal downtime; replaces SMS |
-| AWS Snowball Edge (Storage Optimized) | Large data volumes (TBs to PBs) offline | 80 TB usable storage; petabyte-scale data transfer; for areas with limited bandwidth |
-| AWS Snowmobile | Exabyte-scale data transfer | A 45-foot shipping container truck; for \> 10 PB migrations |
-| AWS DataSync | File/NFS/SMB data to AWS (online) | Scheduled sync; on-prem NFS/SMB/HDFS → S3/EFS/FSx; agent-based; faster than cp over DX |
-| AWS Transfer Family | SFTP/FTP/FTPS to/from S3 or EFS | Managed SFTP server endpoint backed by S3; no protocol change needed for clients |
+| AWS Database Migration Service (DMS) | Supported database sources and targets | Full load and change data capture where supported. Use DMS Schema Conversion or AWS SCT for appropriate heterogeneous migrations. ([AWS 1](https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html), [AWS 2](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html)) |
+| AWS Server Migration Service (SMS, retired) | Historical VM migration service | AWS discontinued it in 2022. Consider AWS Transform MGN for server rehosting. ([AWS 1](https://awscli.amazonaws.com/v2/documentation/api/2.4.18/reference/sms/index.html), [AWS 2](https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html)) |
+| AWS Transform MGN (formerly AWS Application Migration Service) | Supported physical, virtual and cloud servers | Continuous block-level replication and controlled cutover. ([AWS](https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html)) |
+| AWS Snowball Edge (legacy) | Offline device-based transfers and edge compute | Closed to new customers. AWS announced December 31, 2026 end of support for devices in commercial Regions. ([AWS 1](https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html), [AWS 2](https://aws.amazon.com/snowball/)) |
+| AWS Snowmobile (retired) | Historical large-volume offline transfers | AWS lists end of support as March 14, 2024. ([AWS](https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html)) |
+| AWS DataSync | Online file and object transfers between supported sources and destinations | Basic or Enhanced mode determines supported configurations and whether an agent is required. ([AWS](https://docs.aws.amazon.com/datasync/latest/userguide/choosing-task-mode.html)) |
+| AWS Transfer Family | Managed business file transfer | Supports SFTP, FTPS, FTP and AS2 with compatible S3/EFS configurations. AS2 uses S3. ([AWS](https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html)) |
 
-| 💡 TIP: Snowball decision: \< 10 PB → Snowball Edge (multiple units). \> 10 PB → Snowmobile. Rule of thumb: if it would take \> 1 week to transfer over your network, use Snowball. |
+| 💡 TIP: For a new offline migration, consider AWS Data Transfer Terminal or a partner option. For an online transfer, size the link and evaluate DataSync. ([AWS 1](https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html), [AWS 2](https://aws.amazon.com/data-transfer-terminal/), [AWS 3](https://docs.aws.amazon.com/datasync/latest/userguide/choosing-task-mode.html)) |
 | :---- |
 
 ---

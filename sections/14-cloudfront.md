@@ -1,23 +1,23 @@
 # **CloudFront — Content Delivery Network**
 
-CloudFront is AWS's global CDN. It caches content at 400+ edge locations worldwide and integrates deeply with AWS services.
+CloudFront is AWS's global CDN. Its network includes CloudFront points of presence, embedded points of presence and Regional Edge Caches. ([AWS](https://aws.amazon.com/cloudfront/features/))
 
 ## **CloudFront Key Concepts**
 
 | Concept | Detail | Exam Implication |
 | ----- | ----- | ----- |
-| Origin | Where CloudFront fetches content from: S3, ALB, EC2, API Gateway, any HTTP server | S3 origin: use Origin Access Control (OAC) not OAI (legacy). ALB/EC2: must be publicly accessible or use VPC Origin. |
+| Origin | Where CloudFront fetches content (S3, ALB, EC2, API Gateway and other origins) | OAC works with compatible S3 bucket origins. An S3 website endpoint is a custom origin and does not support OAC. CloudFront VPC origins support eligible private ALB, NLB and EC2 origins. ([AWS 1](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html), [AWS 2](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html)) |
 | Distribution | A CloudFront deployment with one or more origins and behaviors | One distribution can have multiple origins with different path patterns (e.g., /api/\* → ALB, /\* → S3) |
-| Edge Location | 400+ global PoPs that cache content | Not the same as a Region or AZ |
+| Edge location | Global point of presence that serves viewers and may cache content | Check current network footprint and edge types on the CloudFront features page. ([AWS](https://aws.amazon.com/cloudfront/features/)) |
 | Cache Behaviors | Rules for how CloudFront caches and routes requests based on path patterns | Order matters — more specific paths should be listed first |
-| TTL | Cache-Control and Expires headers control TTL; override in CloudFront behavior | Minimum TTL, Default TTL, Maximum TTL — CF uses min of max TTL and header value |
-| OAC (Origin Access Control) | Grants CloudFront permission to access private S3 bucket; users cannot access S3 directly | Replace all OAI with OAC; prevents direct S3 URL access bypassing CloudFront |
-| Signed URLs / Signed Cookies | Restrict content to authenticated users; signed with trusted key pair | Signed URL: one specific file. Signed Cookies: multiple files / membership access. |
+| TTL | CloudFront uses origin `s-maxage`/`max-age` or `Expires`, bounded by cache policy minimum and maximum TTLs. Without origin caching headers it uses the default TTL. | A positive minimum TTL can cache content even when the origin sends `no-cache`, `no-store` or `private`. ([AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html)) |
+| OAC (Origin Access Control) | CloudFront signs origin requests and S3 grants `cloudfront.amazonaws.com` access in the bucket policy, scoped to the distribution | Use a compatible S3 origin and grant access only as intended. S3 Block Public Access can stay enabled. ([AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)) |
+| Signed URLs / signed cookies | Expiring bearer access to matching private content using trusted key groups | Signed URLs suit individual URLs; signed cookies suit multiple restricted files or cases where URLs must stay unchanged. ([AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html)) |
 | WAF Integration | AWS WAF on CloudFront protects globally at edge | Stops attacks before they reach origin; geo-blocking, rate limiting, SQL injection protection |
-| Lambda@Edge / CloudFront Functions | Run code at edge: Lambda@Edge at regional edge (heavier), CF Functions at edge location (lighter) | Auth, A/B testing, URL rewrites. CF Functions: \< 1ms, \< 2MB. Lambda@Edge: up to 30s, 10GB RAM. |
-| Field-Level Encryption | Encrypt specific POST fields (e.g. credit card) at edge; only specific origin servers can decrypt | PCI compliance, protect sensitive fields in transit beyond HTTPS |
+| Lambda@Edge / CloudFront Functions | CloudFront Functions for lightweight viewer logic; Lambda@Edge for supported viewer or origin events and more capabilities | CloudFront Functions: submillisecond, up to 2 MB memory. Lambda@Edge: up to 30 seconds, with 128 MB at viewer events and up to 10,240 MB at origin events. ([AWS 1](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html), [AWS 2](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)) |
+| Field-level encryption | Encrypt selected sensitive fields in HTTPS POST requests at the edge | Only components with the associated private key can decrypt the fields. ([AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/field-level-encryption.html)) |
 
-| 💡 TIP: CloudFront vs S3 Transfer Acceleration: Both speed up S3 uploads/downloads using AWS edge network. CloudFront \= CDN for content delivery (reads primarily). S3 Transfer Acceleration \= upload acceleration via AWS backbone, specifically for S3 PUT operations from distant clients. |
+| 💡 TIP: CloudFront is a CDN. S3 Transfer Acceleration uses AWS edge infrastructure for long-distance transfers to and from S3 over an accelerated endpoint. ([AWS 1](https://aws.amazon.com/cloudfront/features/), [AWS 2](https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html)) |
 | :---- |
 
 | NEXT: SECTION 6 — LOAD BALANCING: ALB, NLB, GWLB & ELB COMPARISON |

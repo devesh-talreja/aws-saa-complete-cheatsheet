@@ -2,12 +2,12 @@
 
 | Service | Purpose | Key Detail |
 | ----- | ----- | ----- |
-| Athena | Serverless SQL query over S3 | Pay per query ($5/TB scanned); use columnar formats (Parquet/ORC) and partitioning to reduce cost; no infrastructure |
-| Redshift | Managed columnar data warehouse (OLAP) | MPP; columnar storage; Redshift Spectrum queries S3 in-place; RA3 nodes decouple compute from storage |
-| EMR (Elastic MapReduce) | Managed Hadoop/Spark/Hive/Presto cluster | For large-scale data processing; transient clusters for batch jobs; use Spot for task nodes |
+| Athena | Serverless queries | Query S3 and supported federated sources. On-demand scan charges and provisioned capacity are available. Use partitions and columnar formats to reduce bytes scanned. ([AWS 1](https://docs.aws.amazon.com/athena/latest/ug/what-is.html), [AWS 2](https://aws.amazon.com/athena/pricing/)) |
+| Redshift | Managed columnar data warehouse | Provisioned and Serverless. Redshift Spectrum queries external tables on S3. RA3 separates compute from managed storage. ([AWS 1](https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html), [AWS 2](https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html)) |
+| Amazon EMR | Managed frameworks such as Spark and Hadoop | Use transient clusters for suitable batch jobs and Spot task nodes when the workload tolerates interruption. ([AWS](https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html)) |
 | Glue | Managed ETL \+ Data Catalog | Serverless Spark ETL; Crawlers auto-discover schema; Data Catalog integrates with Athena/Redshift/EMR |
-| QuickSight | Serverless BI and visualization | SPICE in-memory engine; ML-powered insights; pay per session; embeddable dashboards |
-| OpenSearch Service | Search \+ log analytics | Elasticsearch API compatible; OpenSearch Dashboards (Kibana); anomaly detection; UEBA |
+| AWS Quick Sight (formerly Amazon QuickSight) | Business intelligence in AWS Quick | Dashboards, SPICE and embedded analytics. Check the applicable pricing model. ([AWS](https://docs.aws.amazon.com/quick/latest/userguide/what-is.html)) |
+| OpenSearch Service | Search and analytics | Supports OpenSearch and specified legacy Elasticsearch versions. OpenSearch Dashboards provides visualizations for OpenSearch. ([AWS](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html)) |
 | Lake Formation | Build, secure, govern data lake on S3 | Fine-grained access control on Glue Data Catalog; column/row level security; simplifies data lake setup |
 
 ---

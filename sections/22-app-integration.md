@@ -2,11 +2,13 @@
 
 | Service | Purpose | Key Facts |
 | ----- | ----- | ----- |
-| Step Functions | Serverless workflow orchestration (state machine) | Visual workflows; Standard (1-year duration; async) vs Express (5-min; IoT/streaming); error handling, retries, parallel states |
-| AppFlow | No-code SaaS data integration | Salesforce, ServiceNow, Slack → S3, Redshift; scheduled or event-driven; field-level encryption in transit |
-| API Gateway | Managed API endpoint (REST, HTTP, WebSocket) | Throttling; caching; API keys; usage plans; mock integration; Cognito/Lambda authorizers |
-| AWS AppSync | Managed GraphQL service | Real-time data sync; subscriptions (WebSocket); resolvers to DynamoDB, Lambda, HTTP; for mobile/web apps |
-| SWF (Simple Workflow Service) | Workflow orchestration (legacy) | Prefer Step Functions; SWF used when you need human approval steps or external process integration via long-running tasks |
+| AWS Step Functions | Serverless workflow orchestration | Standard runs up to one year. Express runs up to five minutes, with synchronous and asynchronous options that differ in execution semantics. ([AWS](https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html)) |
+| Amazon AppFlow | Managed SaaS data transfers | Flow triggers and available encryption or connectivity options depend on the connector and configuration. ([AWS](https://docs.aws.amazon.com/appflow/latest/userguide/what-is-appflow.html)) |
+| Amazon API Gateway | REST, HTTP and WebSocket APIs | REST and HTTP have different feature sets. REST supports API keys, usage plans, response caching and WAF. HTTP supports native JWT authorizers. ([AWS](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html)) |
+| AWS AppSync | Managed GraphQL and Events APIs | GraphQL supports WebSocket subscriptions and data sources such as DynamoDB and Lambda. The Events API provides managed real-time pub/sub. ([AWS 1](https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html), [AWS 2](https://docs.aws.amazon.com/appsync/latest/eventapi/event-api-welcome.html)) |
+| Amazon Simple Workflow Service (SWF) | Managed task coordination with workers and deciders | Step Functions is an option for new serverless workflows, including callback patterns for external approvals. ([AWS 1](https://docs.aws.amazon.com/amazonswf/latest/developerguide/swf-welcome.html), [AWS 2](https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html)) |
+
+For custom domain setup, see [Route 53 and API Gateway](13-route53.md#custom-domain-for-api-gateway). ([AWS 1](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-regional-api-custom-domain-create.html), [AWS 2](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-api-gateway.html))
 
 ---
 
